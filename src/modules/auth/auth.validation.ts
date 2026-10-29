@@ -6,6 +6,7 @@ export const registerSchema = Joi.object({
     "string.email": "Email must be a valid email address",
     "any.required": "Email is required",
   }),
+  fcmToken: Joi.string().optional(),
   password: Joi.string()
     .pattern(
       new RegExp("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[a-zA-Z\\d@#$%^&+=!]{8,}$")
@@ -29,6 +30,7 @@ export const registerSchema = Joi.object({
 export const loginSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string().required(),
+  fcmToken: Joi.string().optional(),
 });
 
 export const profileUpdateSchema = Joi.object({

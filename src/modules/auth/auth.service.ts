@@ -27,7 +27,7 @@ class AuthService {
     });
     return {userInfo:{userId :user._id,userType:user.userType},user:{status: USER_STATUS.PENDING_KYC, token }};
   }
-  async login({ email, password }) {
+  async login({ email, password, fcmToken }) {
     // user check
     let user: any = await User.findOne({ email });
     if (!user)
@@ -66,7 +66,7 @@ class AuthService {
     if (user?.tokenVersion !== 0) {
       user = await User.findOneAndUpdate(
         { email },
-        { tokenVersion: 0 },
+        { tokenVersion: 0,fcmToken: fcmToken || user?.fcmToken || null},
         { new: true }
       );
     }
