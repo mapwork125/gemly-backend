@@ -11,6 +11,8 @@ import {
 } from "./notification.validation";
 const r = Router();
 
+r.get("/sendpushdemo/:token", C.sendpushdemo);
+
 r.get("/", authMiddleware, validate(filterNotificationsSchema), C.index);
 r.put(
   "/read/:id",

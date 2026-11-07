@@ -3,6 +3,14 @@ import { MODULES, RESPONSE_MESSAGES } from "../../utils/constants.utility";
 import { fail, success } from "../../utils/response.utility";
 import service from "./notification.service";
 
+export const sendpushdemo = asyncHandler(async (req, res) =>
+  success(
+    res,
+    RESPONSE_MESSAGES.get(MODULES.NOTIFICATION),
+    await service.sendpushdemo(req.params.token)
+  )
+);
+
 export const index = asyncHandler(async (req, res) =>
   success(
     res,

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "902345358572",
+    "project_id": "gemly-d3a0d",
+    "storage_bucket": "gemly-d3a0d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:902345358572:android:0b577b94732bc3adc179c9",
+        "android_client_info": {
+          "package_name": "com.knotlabs.gemly"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCsMnsdZU011fefRoSG9B-7NAOnd2Oqrp4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
