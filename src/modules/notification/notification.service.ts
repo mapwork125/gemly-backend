@@ -3,29 +3,33 @@ import Notification from "../../models/Notification.model";
 
 
 import { getMessaging } from "firebase-admin/messaging";
-import { firebaseApp } from "../../utils/firebase.utility";
+import { buildPushMessage, firebaseApp } from "../../utils/firebase.utility";
+import { NOTIFICATION_SUBTYPE } from "../../utils/constants.utility";
+import { CustomError } from "../../utils/customError.utility";
 
 class NService {
 
-  async sendpushdemo(userToken: string) {
+  // Sends one test push with the same payload format as the real notifications
+  async sendpushdemo(userToken: string, query: any) {
+    const {
+      type = "chat",
+      subType = NOTIFICATION_SUBTYPE.UNREAD_MESSAGES_REMINDER,
+      ...data
+    } = query;
     try {
-      const response = await getMessaging(firebaseApp).send({
+      return await getMessaging(firebaseApp).send({
         token: userToken,
-        notification: {
+        ...buildPushMessage({
           title: "Test Push",
           body: "Hello! Firebase notification is working.",
-        },
-        data: {
-          type: "test",
-          screen: "home",
-        },
+          type,
+          subType,
+          data,
+        }),
       });
-  
-      console.log("Successfully sent:", response);
-      return response;
     } catch (error: any) {
       console.error("Error sending push:", error);
-      return error;
+      throw new CustomError(error.message, "PUSH_SEND_FAILED", 400);
     }
   }
 

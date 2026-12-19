@@ -7,7 +7,7 @@ export const sendpushdemo = asyncHandler(async (req, res) =>
   success(
     res,
     RESPONSE_MESSAGES.get(MODULES.NOTIFICATION),
-    await service.sendpushdemo(req.params.token)
+    await service.sendpushdemo(req.params.token, req.query)
   )
 );
 

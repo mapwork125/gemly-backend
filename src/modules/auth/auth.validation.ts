@@ -33,6 +33,10 @@ export const loginSchema = Joi.object({
   fcmToken: Joi.string().optional(),
 });
 
+export const fcmTokenSchema = Joi.object({
+  fcmToken: Joi.string().trim().required(),
+});
+
 export const profileUpdateSchema = Joi.object({
   phoneNumber: Joi.string().optional(),
   companyAddress: Joi.object({

@@ -10,6 +10,7 @@ import notificationService from "../../services/notification.service";
 import {
   NOTIFICATION_CATEGORY,
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   RESPONSE_MESSAGES,
   DEAL_STATUS,
   ESCROW_STATUS,
@@ -136,6 +137,7 @@ class EscrowService {
     try {
       await notificationService.sendNotification(deal.buyer._id.toString(), {
         title: "Escrow Created",
+        subType: NOTIFICATION_SUBTYPE.PAYMENT_PENDING,
         message: `Escrow created for $${(body.amount / 100).toFixed(
           2
         )}. Please complete payment for "${deal.requirement.title}".`,
@@ -158,6 +160,7 @@ class EscrowService {
     try {
       await notificationService.sendNotification(deal.seller._id.toString(), {
         title: "Escrow Initiated",
+        subType: NOTIFICATION_SUBTYPE.PAYMENT_PENDING,
         message: `Escrow initiated for "${deal.requirement.title}". Awaiting buyer payment.`,
         type: NOTIFICATION_TYPE.DEAL,
         category: NOTIFICATION_CATEGORY.GENERAL,
@@ -366,7 +369,8 @@ class EscrowService {
     // 11. Notify seller
     try {
       await notificationService.sendNotification(escrow.seller._id.toString(), {
-        title: "Payment Released",
+        title: "Deal Completed - Payment Released",
+        subType: NOTIFICATION_SUBTYPE.DEAL_COMPLETED,
         message: `Payment of $${(sellerAmount / 100).toFixed(
           2
         )} released for "${deal.requirement.title}". Original: $${(
@@ -395,6 +399,7 @@ class EscrowService {
     try {
       await notificationService.sendNotification(escrow.buyer._id.toString(), {
         title: "Deal Completed",
+        subType: NOTIFICATION_SUBTYPE.DEAL_COMPLETED,
         message: `Payment released to seller. Deal "${deal.requirement.title}" is now complete.`,
         type: NOTIFICATION_TYPE.DEAL,
         category: NOTIFICATION_CATEGORY.GENERAL,
@@ -526,6 +531,7 @@ class EscrowService {
     try {
       await notificationService.sendNotification(escrow.buyer._id.toString(), {
         title: "Payment Refunded",
+        subType: NOTIFICATION_SUBTYPE.DEAL_CANCELED,
         message: `Your payment of $${(refundAmount / 100).toFixed(
           2
         )} has been refunded for "${deal.requirement.title}". Reason: ${
@@ -549,6 +555,7 @@ class EscrowService {
     try {
       await notificationService.sendNotification(escrow.seller._id.toString(), {
         title: "Deal Cancelled - Payment Refunded",
+        subType: NOTIFICATION_SUBTYPE.DEAL_CANCELED,
         message: `Deal "${deal.requirement.title}" has been cancelled and payment refunded. Reason: ${body.reason}`,
         type: NOTIFICATION_TYPE.DEAL,
         category: NOTIFICATION_CATEGORY.GENERAL,
@@ -669,6 +676,7 @@ class EscrowService {
               escrow.buyer.toString(),
               {
                 title: "Payment Held in Escrow",
+                subType: NOTIFICATION_SUBTYPE.PAYMENT_HELD,
                 message: `Your payment of $${(escrow.amount / 100).toFixed(
                   2
                 )} is securely held in escrow for "${deal.requirement.title}".`,
@@ -683,6 +691,7 @@ class EscrowService {
               escrow.seller.toString(),
               {
                 title: "Payment Secured",
+                subType: NOTIFICATION_SUBTYPE.PAYMENT_RECEIVED,
                 message: `Payment of $${(escrow.amount / 100).toFixed(
                   2
                 )} has been secured in escrow for "${deal.requirement.title}".`,
@@ -711,6 +720,7 @@ class EscrowService {
         try {
           await notificationService.sendNotification(escrow.buyer.toString(), {
             title: "Payment Failed",
+            subType: NOTIFICATION_SUBTYPE.PAYMENT_FAILED,
             message:
               "Your payment failed. Please try again with a different payment method.",
             type: NOTIFICATION_TYPE.DEAL,

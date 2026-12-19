@@ -3,6 +3,7 @@ import notificationService from "./notification.service";
 import notificationQueueService from "./notificationQueue.service";
 import {
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   NOTIFICATION_CATEGORY,
 } from "../utils/constants.utility";
 
@@ -546,6 +547,7 @@ class RequirementMatchingService {
         message,
         actionUrl,
         type: NOTIFICATION_TYPE.REQUIREMENT,
+        subType: NOTIFICATION_SUBTYPE.NEW_MATCHING_REQUIREMENT,
         category: NOTIFICATION_CATEGORY.ACTIONABLE,
         data: {
           requirementId: requirement._id.toString(),
@@ -627,6 +629,7 @@ class RequirementMatchingService {
           matchReasons: match.reasons,
         },
         type: NOTIFICATION_TYPE.REQUIREMENT,
+        subType: NOTIFICATION_SUBTYPE.NEW_MATCHING_REQUIREMENT,
         category: NOTIFICATION_CATEGORY.ACTIONABLE,
       });
     }

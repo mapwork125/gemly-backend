@@ -4,6 +4,7 @@ import notificationService from "./notification.service";
 import {
   NOTIFICATION_CATEGORY,
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   STATUS,
 } from "../utils/constants.utility";
 import {
@@ -52,6 +53,7 @@ class SchedulerService {
               requirement.userId._id.toString(),
               {
                 title: "Requirement Expired",
+                subType: NOTIFICATION_SUBTYPE.REQUIREMENT_EXPIRED,
                 message: `Your requirement "${requirement.title}" has expired. You can close it or extend the deadline.`,
                 data: { requirementId: requirement._id.toString() },
                 type: NOTIFICATION_TYPE.REQUIREMENT,

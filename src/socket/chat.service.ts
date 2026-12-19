@@ -10,6 +10,7 @@ import notificationService from "../services/notification.service";
 import {
   NOTIFICATION_CATEGORY,
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   RESPONSE_MESSAGES,
 } from "../utils/constants.utility";
 import { CustomError } from "../utils/customError.utility";
@@ -217,6 +218,7 @@ class ChatService {
         const sender: any = await User.findById(senderId).select("name");
         await notificationService.sendNotification(participantId.toString(), {
           title: sender?.name || "New Message",
+          subType: NOTIFICATION_SUBTYPE.NEW_MESSAGE,
           message: text.length > 100 ? text.substring(0, 100) + "..." : text,
           type: NOTIFICATION_TYPE.CHAT,
           category: NOTIFICATION_CATEGORY.ACTIONABLE,
@@ -775,10 +777,11 @@ class ChatService {
 
     await notificationService.sendNotification(to, {
       title: "New Message",
+      subType: NOTIFICATION_SUBTYPE.NEW_MESSAGE,
       message: `You have received a new message from ${from}.`,
       type: NOTIFICATION_TYPE.CHAT,
       category: NOTIFICATION_CATEGORY.ACTIONABLE,
-      data: msg.toObject(),
+      data: { conversationId, messageId: msg._id },
       actionUrl: `/chat/${from}`,
     });
 

@@ -3,8 +3,17 @@ import User from "../models/User.model";
 import Notification from "../models/Notification.model";
 import {
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   NOTIFICATION_CATEGORY,
 } from "../utils/constants.utility";
+
+// Store type/subType inside data too, so tapping an item in the in-app list
+// (GET /notifications) can use the same navigation logic as a push tap.
+const withRoutingKeys = (
+  data: any,
+  type: NOTIFICATION_TYPE,
+  subType?: NOTIFICATION_SUBTYPE
+) => ({ ...data, type: type.toLowerCase(), ...(subType && { subType }) });
 
 class NotificationService {
   async sendNotification(
@@ -15,21 +24,21 @@ class NotificationService {
       actionUrl?: string;
       data?: any;
       type: NOTIFICATION_TYPE;
+      subType?: NOTIFICATION_SUBTYPE;
       category: NOTIFICATION_CATEGORY;
     }
   ) {
-    const { title, message, data = {}, actionUrl, type, category } = body;
+    const { title, message, data = {}, actionUrl, type, subType, category } = body;
     const user = await User.findById(userId);
     if (!user?.notificationsEnabled) return;
-    if (user && user.fcmToken) {
+    // Respect the user's push setting; the in-app record below is still saved
+    const pushEnabled = (user as any).notificationSettings?.channels?.push !== false;
+    if (user.fcmToken && pushEnabled) {
       await sendPush([user.fcmToken], {
-        notification: {
-          title,
-          message,
-          actionUrl,
-          type,
-          category,
-        },
+        title,
+        body: message,
+        type,
+        subType,
         data,
       });
     }
@@ -37,7 +46,7 @@ class NotificationService {
       userId: userId,
       title,
       message,
-      data,
+      data: withRoutingKeys(data, type, subType),
       actionUrl,
       type,
       category,
@@ -52,10 +61,11 @@ class NotificationService {
       actionUrl?: string;
       data?: any;
       type: NOTIFICATION_TYPE;
+      subType?: NOTIFICATION_SUBTYPE;
       category: NOTIFICATION_CATEGORY;
     }
   ) {
-    const { title, message, data = {}, actionUrl, type, category } = body;
+    const { title, message, data = {}, actionUrl, type, subType, category } = body;
     // Get all users with their FCM tokens
     let users = await User.find({
       _id: { $in: userIds },
@@ -77,13 +87,10 @@ class NotificationService {
     // Send push notifications in bulk
     if (fcmTokens.length > 0) {
       await sendPush(fcmTokens, {
-        notification: {
-          title,
-          message,
-          actionUrl,
-          type,
-          category,
-        },
+        title,
+        body: message,
+        type,
+        subType,
         data,
       });
     }
@@ -93,7 +100,7 @@ class NotificationService {
       userId: userId,
       title,
       message,
-      data,
+      data: withRoutingKeys(data, type, subType),
       actionUrl,
       type,
       category,
@@ -108,9 +115,10 @@ class NotificationService {
     actionUrl?: string;
     data?: any;
     type: NOTIFICATION_TYPE;
+    subType?: NOTIFICATION_SUBTYPE;
     category: NOTIFICATION_CATEGORY;
   }) {
-    const { title, message, data = {}, actionUrl, type, category } = body;
+    const { title, message, data = {}, actionUrl, type, subType, category } = body;
     // Get all users with FCM tokens
     let users = await User.find({
       fcmToken: { $exists: true, $ne: null },
@@ -133,13 +141,10 @@ class NotificationService {
     // Send push notifications
     if (fcmTokens.length > 0) {
       await sendPush(fcmTokens, {
-        notification: {
-          title,
-          message,
-          actionUrl,
-          type,
-          category,
-        },
+        title,
+        body: message,
+        type,
+        subType,
         data,
       });
     }
@@ -149,7 +154,7 @@ class NotificationService {
       userId: userId,
       title,
       message,
-      data,
+      data: withRoutingKeys(data, type, subType),
       actionUrl,
       type,
       category,

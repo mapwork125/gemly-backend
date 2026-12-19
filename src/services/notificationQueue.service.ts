@@ -3,6 +3,7 @@ import notificationService from "./notification.service";
 import User from "../models/User.model";
 import {
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   NOTIFICATION_CATEGORY,
 } from "../utils/constants.utility";
 
@@ -18,6 +19,7 @@ class NotificationQueueService {
       message: string;
       actionUrl?: string;
       type: NOTIFICATION_TYPE;
+      subType?: NOTIFICATION_SUBTYPE;
       category: NOTIFICATION_CATEGORY;
       data?: any;
     },
@@ -162,6 +164,7 @@ class NotificationQueueService {
           message: notif.message,
           actionUrl: notif.actionUrl,
           type: notif.type,
+          subType: notif.subType,
           category: notif.category,
           data: notif.data,
         });
@@ -187,6 +190,7 @@ class NotificationQueueService {
         message: digestMessage,
         actionUrl: "/requirements",
         type: NOTIFICATION_TYPE.REQUIREMENT,
+        subType: NOTIFICATION_SUBTYPE.REQUIREMENTS_DIGEST,
         category: NOTIFICATION_CATEGORY.ACTIONABLE,
         data: {
           digest: true,

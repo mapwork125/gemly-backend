@@ -4,6 +4,7 @@ import notificationService from "../../services/notification.service";
 import {
   NOTIFICATION_CATEGORY,
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   STATUS,
   RESPONSE_MESSAGES,
 } from "../../utils/constants.utility";
@@ -80,10 +81,12 @@ class BidService {
         requirement.userId.toString(),
         {
           title: "New Bid by " + user.name,
+          subType: NOTIFICATION_SUBTYPE.NEW_BID,
           message: `You have a new bid on your requirement "${requirement.title}".`,
           type: NOTIFICATION_TYPE.BID,
           category: NOTIFICATION_CATEGORY.ACTIONABLE,
           data: {
+            requirementId: requirement._id,
             bidId: bid._id,
             bidderName: user.name,
             bidAmount: bid.bidAmount,
@@ -595,10 +598,12 @@ class BidService {
         requirement.userId.toString(),
         {
           title: "Bid Updated",
+          subType: NOTIFICATION_SUBTYPE.BID_UPDATED,
           message: `${user.name} has updated their bid on "${requirement.title}".`,
           type: NOTIFICATION_TYPE.BID,
           category: NOTIFICATION_CATEGORY.GENERAL,
           data: {
+            requirementId: requirement._id,
             bidId: bid._id,
             bidderName: user.name,
             bidAmount: bid.bidAmount,
@@ -700,10 +705,12 @@ class BidService {
         requirement.userId.toString(),
         {
           title: "Bid Withdrawn",
+          subType: NOTIFICATION_SUBTYPE.BID_WITHDRAWN,
           message: `${user.name} has withdrawn their bid on "${requirement.title}".`,
           type: NOTIFICATION_TYPE.BID,
           category: NOTIFICATION_CATEGORY.GENERAL,
           data: {
+            requirementId: requirement._id,
             bidId: bid._id,
             bidderName: user.name,
           },
@@ -797,9 +804,11 @@ class BidService {
     await Bid.findByIdAndUpdate(bidId, { status: "ACCEPTED" });
 
     // 7. Notify bidder about acceptance
+    // No dealId here: the deal is created later, and DEAL_CREATED carries its id
     try {
       await notificationService.sendNotification(bid.bidder._id.toString(), {
         title: "Bid Accepted!",
+        subType: NOTIFICATION_SUBTYPE.BID_ACCEPTED,
         message: `Your bid on "${requirement.title}" has been accepted!`,
         type: NOTIFICATION_TYPE.BID,
         category: NOTIFICATION_CATEGORY.ACTIONABLE,
@@ -909,6 +918,7 @@ class BidService {
     try {
       await notificationService.sendNotification(bid.bidder._id.toString(), {
         title: "Bid Rejected",
+        subType: NOTIFICATION_SUBTYPE.BID_REJECTED,
         message: `Your bid on "${requirement.title}" has been rejected.${
           rejectionReason ? ` Reason: ${rejectionReason}` : ""
         }`,

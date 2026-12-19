@@ -7,6 +7,7 @@ import {
   MODULES,
   NOTIFICATION_CATEGORY,
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   RESPONSE_MESSAGES,
   STATUS,
 } from "../../utils/constants.utility";
@@ -349,17 +350,26 @@ class ReqService {
     const hasBids = requirement.bids.length > 0;
     if (hasBids) {
       const bidders: any = requirement.bids;
-      const bidderIds = bidders.map((bid) => bid.bidder._id.toString());
 
-      // Notify bidders
-      await notificationService.sendBulkNotification(bidderIds, {
-        title: "Requirement Updated",
-        message: `The requirement "${requirement.title}" you bid on has been updated. Please review the changes.`,
-        data: { requirementId: requirement._id.toString() },
-        type: NOTIFICATION_TYPE.REQUIREMENT,
-        category: NOTIFICATION_CATEGORY.ACTIONABLE,
-        actionUrl: `/requirements/${requirement._id}`,
-      });
+      // Notify bidders one by one, because each payload carries that seller's own bidId
+      for (const bid of bidders) {
+        try {
+          await notificationService.sendNotification(
+            bid.bidder._id.toString(),
+            {
+              title: "Requirement Updated",
+              message: `The requirement "${requirement.title}" you bid on has been updated. Please review the changes.`,
+              data: { requirementId: requirement._id, bidId: bid._id },
+              type: NOTIFICATION_TYPE.REQUIREMENT,
+              subType: NOTIFICATION_SUBTYPE.REQUIREMENT_UPDATED,
+              category: NOTIFICATION_CATEGORY.ACTIONABLE,
+              actionUrl: `/requirements/${requirement._id}`,
+            }
+          );
+        } catch (notifError) {
+          console.error("Failed to send notification:", notifError);
+        }
+      }
     }
 
     Object.assign(requirement, body);

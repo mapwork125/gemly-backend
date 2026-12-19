@@ -19,6 +19,7 @@ class AuthService {
         409
       );
     user = await User.create(data);
+    if (data.fcmToken) await this.saveFcmToken(user._id, data.fcmToken);
     const token = generateToken({
       id: user._id,
       role: user.role,
@@ -66,10 +67,13 @@ class AuthService {
     if (user?.tokenVersion !== 0) {
       user = await User.findOneAndUpdate(
         { email },
-        { tokenVersion: 0,fcmToken: fcmToken || user?.fcmToken || null},
+        { tokenVersion: 0 },
         { new: true }
       );
     }
+
+    // Save the device token on every login, not only on the first one after a logout
+    if (fcmToken) await this.saveFcmToken(user._id, fcmToken);
 
     const token = generateToken({
       id: user._id,
@@ -108,8 +112,23 @@ class AuthService {
     await user.save();
     return user;
   }
+  // Save this device's FCM token for the user. A token identifies one device, so
+  // remove it from any other account to avoid sending that account's pushes here.
+  async saveFcmToken(userId, fcmToken: string) {
+    await User.updateMany(
+      { fcmToken, _id: { $ne: userId } },
+      { $unset: { fcmToken: 1 } }
+    );
+    await User.updateOne({ _id: userId }, { fcmToken });
+  }
+
   async logout(id) {
-    return User.findByIdAndUpdate(id, { tokenVersion: 1 }, { new: true });
+    // Also clear fcmToken so this device gets no pushes after logout
+    return User.findByIdAndUpdate(
+      id,
+      { tokenVersion: 1, $unset: { fcmToken: 1 } },
+      { new: true }
+    );
   }
   async req_bids_dataservice(id){
     console.log("id ",id)

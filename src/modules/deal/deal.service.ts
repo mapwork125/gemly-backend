@@ -7,6 +7,7 @@ import {
   RESPONSE_MESSAGES,
   DEAL_STATUS,
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   NOTIFICATION_CATEGORY,
   BID_STATUS,
 } from "../../utils/constants.utility";
@@ -139,15 +140,20 @@ class DealService {
       status: STATUS.FULFILLED,
     });
 
+    // Short human-readable reference; deals have no stored number, so derive it from the id
+    const dealNumber = `DEAL-${deal._id.toString().slice(-8).toUpperCase()}`;
+
     // 9. Notify seller (bidder) about deal creation
     try {
       await notificationService.sendNotification(bid.bidder._id.toString(), {
         title: "Deal Created",
+        subType: NOTIFICATION_SUBTYPE.DEAL_CREATED,
         message: `Your bid has been converted into a deal for "${requirement.title}".`,
         type: NOTIFICATION_TYPE.DEAL,
         category: NOTIFICATION_CATEGORY.ACTIONABLE,
         data: {
           dealId: deal._id,
+          dealNumber,
           requirementTitle: requirement.title,
           agreedPrice: deal.agreedPrice,
           currency: deal.currency,
@@ -162,11 +168,13 @@ class DealService {
     try {
       await notificationService.sendNotification(user._id.toString(), {
         title: "Deal Confirmed",
+        subType: NOTIFICATION_SUBTYPE.DEAL_CREATED,
         message: `Deal created successfully for "${requirement.title}".`,
         type: NOTIFICATION_TYPE.DEAL,
         category: NOTIFICATION_CATEGORY.GENERAL,
         data: {
           dealId: deal._id,
+          dealNumber,
           requirementTitle: requirement.title,
           agreedPrice: deal.agreedPrice,
           currency: deal.currency,

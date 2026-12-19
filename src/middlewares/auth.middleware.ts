@@ -26,7 +26,17 @@ export const authMiddleware = async (req, res, next) => {
         .json({ status: false, message: RESPONSE_MESSAGES.AUTH_TOKEN_INVALID });
     req.user = user;
 
-    if (req.method !== "GET" && user.role !== USER_ROLE.ADMIN) {
+    // Logout and token refresh must work for any account status; otherwise a
+    // user waiting for KYC could never register or remove their device token
+    const isSessionEndpoint = ["/auth/logout", "/auth/fcm-token"].some((path) =>
+      `${req.baseUrl}${req.path}`.endsWith(path)
+    );
+
+    if (
+      req.method !== "GET" &&
+      user.role !== USER_ROLE.ADMIN &&
+      !isSessionEndpoint
+    ) {
       // Allow PENDING_KYC users to access verify-identity endpoint
       const isVerifyIdentityEndpoint = req.path.includes("/verify-identity");
 

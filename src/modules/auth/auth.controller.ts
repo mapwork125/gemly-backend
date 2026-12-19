@@ -76,6 +76,12 @@ export const updateProfile = asyncHandler(async (req, res) => {
   return success(res, RESPONSE_MESSAGES.PROFILE_UPDATED, updated);
 });
 
+// Called by the app when Firebase refreshes the device token (onTokenRefresh)
+export const updateFcmToken = asyncHandler(async (req, res) => {
+  await authService.saveFcmToken(req.user._id, req.body.fcmToken);
+  return success(res, "FCM token updated successfully", {});
+});
+
 export const logout = asyncHandler(async (req, res) => {
   // token invalidation can be handled via blacklist or short expiry
   await authService.logout(req.user._id);

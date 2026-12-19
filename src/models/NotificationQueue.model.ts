@@ -23,7 +23,10 @@ const NotificationQueueSchema = new mongoose.Schema(
         title: String,
         message: String,
         actionUrl: String,
-        type: String,
+        // Must be { type: String }: a bare `type: String` makes mongoose treat
+        // the whole entry as a string and every queued notification fails to save
+        type: { type: String },
+        subType: String,
         category: String,
         data: mongoose.Schema.Types.Mixed,
         queuedAt: {
@@ -61,6 +64,7 @@ export interface INotificationQueue extends mongoose.Document {
     message: string;
     actionUrl?: string;
     type: string;
+    subType?: string;
     category: string;
     data?: any;
     queuedAt: Date;

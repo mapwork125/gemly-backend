@@ -7,6 +7,7 @@ import {
   loginSchema,
   profileUpdateSchema,
   verifyIdentitySchema,
+  fcmTokenSchema,
 } from "./auth.validation";
 import multer from "multer";
 import path from "path";
@@ -108,6 +109,12 @@ router.put(
   authMiddleware,
   validate(profileUpdateSchema),
   Auth.updateProfile
+);
+router.put(
+  "/fcm-token",
+  authMiddleware,
+  validate(fcmTokenSchema),
+  Auth.updateFcmToken
 );
 router.post("/logout", authMiddleware, Auth.logout);
 

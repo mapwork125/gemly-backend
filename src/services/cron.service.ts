@@ -3,11 +3,13 @@ import mongoose from "mongoose";
 import User from "../models/User.model";
 import Rating from "../models/Rating.model";
 import Deal from "../models/Deal.model";
+import Conversation from "../models/Conversation.model";
 import BadgeService from "./badge.service";
 import notificationService from "./notification.service";
 import notificationQueueService from "./notificationQueue.service";
 import {
   NOTIFICATION_TYPE,
+  NOTIFICATION_SUBTYPE,
   NOTIFICATION_CATEGORY,
   DEAL_STATUS,
 } from "../utils/constants.utility";
@@ -284,6 +286,7 @@ export class CronService {
     this.initializeReputationUpdate();
     this.initializeNotificationQueue();
     this.initializeQueueCleanup();
+    this.initializeUnreadReminder();
     console.log("[CRON] All cron jobs initialized successfully");
   }
 
@@ -306,6 +309,67 @@ export class CronService {
     console.log(
       "[CRON] Notification queue processor started (runs every 5 minutes)"
     );
+  }
+
+  /**
+   * Remind users about unread chat messages, once a day at 10:00 AM server time
+   */
+  static initializeUnreadReminder() {
+    cron.schedule("0 10 * * *", async () => {
+      console.log("[CRON] Sending unread message reminders...");
+
+      try {
+        const count = await this.sendUnreadReminders();
+        console.log(`[CRON] Sent ${count} unread message reminders`);
+      } catch (error) {
+        console.error("[CRON] Unread message reminders failed:", error);
+      }
+    });
+
+    console.log(
+      "[CRON] Unread message reminder started (runs daily at 10:00 AM)"
+    );
+  }
+
+  static async sendUnreadReminders(): Promise<number> {
+    // Total unread per user across conversations, skipping muted ones
+    const unreadByUser = await Conversation.aggregate([
+      { $match: { "userSettings.unreadCount": { $gt: 0 } } },
+      { $unwind: "$userSettings" },
+      {
+        $match: {
+          "userSettings.unreadCount": { $gt: 0 },
+          "userSettings.isMuted": { $ne: true },
+        },
+      },
+      {
+        $group: {
+          _id: "$userSettings.userId",
+          unreadCount: { $sum: "$userSettings.unreadCount" },
+        },
+      },
+    ]);
+
+    let sent = 0;
+    for (const { _id: userId, unreadCount } of unreadByUser) {
+      try {
+        await notificationService.sendNotification(userId.toString(), {
+          title: "Unread Messages",
+          message: `You have ${unreadCount} unread message${
+            unreadCount > 1 ? "s" : ""
+          }.`,
+          data: { unreadCount },
+          type: NOTIFICATION_TYPE.CHAT,
+          subType: NOTIFICATION_SUBTYPE.UNREAD_MESSAGES_REMINDER,
+          category: NOTIFICATION_CATEGORY.ACTIONABLE,
+          actionUrl: "/chat",
+        });
+        sent++;
+      } catch (error) {
+        console.error(`[CRON] Unread reminder failed for ${userId}:`, error);
+      }
+    }
+    return sent;
   }
 
   /**

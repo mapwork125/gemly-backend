@@ -31,9 +31,67 @@ export const firebaseApp: App =
         credential: cert(serviceAccount),
       });
 
+export interface PushPayload {
+  title: string;
+  body: string;
+  type: string;
+  subType?: string;
+  data?: Record<string, any>;
+}
+
+// Only these keys are forwarded to the device. This keeps the push under FCM's
+// 4KB limit and stops sensitive values (e.g. Stripe clientSecret) leaking into it.
+const PUSH_DATA_KEYS = [
+  'requirementId',
+  'bidId',
+  'dealId',
+  'dealNumber',
+  'escrowId',
+  'conversationId',
+  'messageId',
+  'unreadCount',
+];
+
+/**
+ * Build the FCM message described in the notification spec.
+ * FCM accepts only `title`/`body` in notification and only strings in data.
+ */
+export const buildPushMessage = ({
+  title,
+  body,
+  type,
+  subType,
+  data = {},
+}: PushPayload) => {
+  const pushData: Record<string, string> = {
+    type: type.toLowerCase(), // the app expects requirement | bid | deal | chat
+    clickAction: 'FLUTTER_NOTIFICATION_CLICK',
+    timestamp: Date.now().toString(),
+  };
+  if (subType) pushData.subType = subType;
+
+  for (const key of PUSH_DATA_KEYS) {
+    if (data[key] !== undefined && data[key] !== null) {
+      pushData[key] = String(data[key]); // ObjectId / number -> string
+    }
+  }
+
+  return {
+    notification: { title, body },
+    data: pushData,
+    android: {
+      priority: 'high' as const,
+      // The app must create a notification channel with this same id
+      notification: { sound: 'default', channelId: 'default' },
+    },
+    apns: { payload: { aps: { sound: 'default', badge: 1 } } },
+  };
+};
+
+// Never throws: a failed push must not break the action that triggered it.
 export const sendPush = async (
   userTokens: string[],
-  payload: any,
+  payload: PushPayload,
 ): Promise<boolean> => {
   try {
     if (!userTokens || userTokens.length === 0) {
@@ -45,8 +103,7 @@ export const sendPush = async (
 
     const response = await messaging.sendEachForMulticast({
       tokens: userTokens,
-      notification: payload.notification,
-      data: payload.data,
+      ...buildPushMessage(payload),
     });
 
     console.log('Successfully sent:', response.successCount);

@@ -44,7 +44,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"John Doe 2\",\n  \"email\": \"john.seller2@gmail.com\",\n  \"password\": \"SecurePass123!\",\n  \"confirmPassword\": \"SecurePass123!\",\n  \"userType\": \"seller\"\n}"
+							"raw": "{\n  \"name\": \"John Doe 2\",\n  \"email\": \"john.seller2@gmail.com\",\n  \"password\": \"SecurePass123!\",\n  \"confirmPassword\": \"SecurePass123!\",\n  \"userType\": \"seller\",\n  \"fcmToken\": \"{{fcmToken}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/auth/register",
@@ -56,7 +56,7 @@
 								"register"
 							]
 						},
-						"description": "Register a new seller account. Password must be at least 8 characters with 1 uppercase, 1 lowercase, and 1 number."
+						"description": "Register a new seller account. Password must be at least 8 characters with 1 uppercase, 1 lowercase, and 1 number.\n\nfcmToken (optional): device FCM token. Set the `fcmToken` collection variable first, or remove this field; an empty string is rejected by validation."
 					},
 					"response": []
 				},
@@ -75,7 +75,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.buyer@example.com\",\n  \"password\": \"BuyerPass123!\",\n  \"confirmPassword\": \"BuyerPass123!\",\n  \"userType\": \"buyer\"\n}"
+							"raw": "{\n  \"name\": \"Alice Smith\",\n  \"email\": \"alice.buyer@example.com\",\n  \"password\": \"BuyerPass123!\",\n  \"confirmPassword\": \"BuyerPass123!\",\n  \"userType\": \"buyer\",\n  \"fcmToken\": \"{{fcmToken}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/auth/register",
@@ -87,7 +87,7 @@
 								"register"
 							]
 						},
-						"description": "Register a new buyer account"
+						"description": "Register a new buyer account\n\nfcmToken (optional): device FCM token. Set the `fcmToken` collection variable first, or remove this field; an empty string is rejected by validation."
 					},
 					"response": []
 				},
@@ -124,7 +124,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"john.seller2@gmail.com\",\n  \"password\": \"SecurePass123!\"\n}"
+							"raw": "{\n  \"email\": \"john.seller2@gmail.com\",\n  \"password\": \"SecurePass123!\",\n  \"fcmToken\": \"{{fcmToken}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/auth/login",
@@ -136,7 +136,7 @@
 								"login"
 							]
 						},
-						"description": "Login with email and password. Returns JWT token and user status."
+						"description": "Login with email and password. Returns JWT token and user status.\n\nfcmToken (optional): device FCM token. Set the `fcmToken` collection variable first, or remove this field; an empty string is rejected by validation."
 					},
 					"response": []
 				},
@@ -173,7 +173,7 @@
 						],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n  \"email\": \"alice.buyer@example.com\",\n  \"password\": \"BuyerPass123!\"\n}"
+							"raw": "{\n  \"email\": \"alice.buyer@example.com\",\n  \"password\": \"BuyerPass123!\",\n  \"fcmToken\": \"{{fcmToken}}\"\n}"
 						},
 						"url": {
 							"raw": "{{baseUrl}}/auth/login",
@@ -185,7 +185,7 @@
 								"login"
 							]
 						},
-						"description": "Login with email and password. Returns JWT token and user status."
+						"description": "Login with email and password. Returns JWT token and user status.\n\nfcmToken (optional): device FCM token. Set the `fcmToken` collection variable first, or remove this field; an empty string is rejected by validation."
 					},
 					"response": []
 				},
@@ -397,6 +397,34 @@
 					"response": []
 				},
 				{
+					"name": "Update FCM Token",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fcmToken\": \"{{fcmToken}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/fcm-token",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"fcm-token"
+							]
+						},
+						"description": "Call this from onTokenRefresh. Saves the new device token for the logged-in user and removes the same token from any other account. Works for every account status, including PENDING_KYC."
+					},
+					"response": []
+				},
+				{
 					"name": "Logout",
 					"request": {
 						"method": "POST",
@@ -411,7 +439,7 @@
 								"logout"
 							]
 						},
-						"description": "Logout and invalidate the current session token"
+						"description": "Logout and invalidate the current session token\n\nAlso removes the saved fcmToken, so the device gets no push after logout. No request body is needed."
 					},
 					"response": []
 				}
@@ -693,17 +721,18 @@
 						"method": "GET",
 						"header": [],
 						"url": {
-							"raw": "{{baseUrl}}/bids/{{requirementId}}/{{bidId}}",
+							"raw": "{{baseUrl}}/bids/{{requirementId}}/{{bidId}}/buyer",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"bids",
 								"{{requirementId}}",
-								"{{bidId}}"
+								"{{bidId}}",
+								"buyer"
 							]
 						},
-						"description": "Get detailed information about a specific bid"
+						"description": "Get detailed information about a specific bid\n\nLast path segment is userType: buyer or seller. With buyer, the bid is marked as seen."
 					},
 					"response": []
 				},
@@ -1961,9 +1990,24 @@
 								}
 							]
 						},
-						"description": "Get all notifications for authenticated user"
+						"description": "Get all notifications for the authenticated user.\n\nEach item has `data` with type, subType and the target IDs (requirementId, bidId, dealId, conversationId), the same keys as the push, for tap navigation."
 					},
-					"response": []
+					"response": [],
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Save the newest notification id for the read / delete requests",
+									"var body = pm.response.json();",
+									"if (pm.response.code === 200 && Array.isArray(body.data) && body.data.length) {",
+									"    pm.collectionVariables.set('notificationId', body.data[0]._id);",
+									"}"
+								]
+							}
+						}
+					]
 				},
 				{
 					"name": "Mark Notification as Read",
@@ -1983,7 +2027,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "69540ed055810124626c63b6"
+									"value": "{{notificationId}}"
 								}
 							]
 						},
@@ -2027,13 +2071,539 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "6953fccb45461ed79eb3d082"
+									"value": "{{notificationId}}"
 								}
 							]
 						},
 						"description": "Delete a specific notification"
 					},
 					"response": []
+				},
+				{
+					"name": "Push Test (Admin only)",
+					"description": "Run Admin Login first and set the `fcmToken` variable to a real device token. Each request sends one test push in the real payload format, so the app team can check tap navigation per event.",
+					"item": [
+						{
+							"name": "Push - NEW_MATCHING_REQUIREMENT",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=requirement&subType=NEW_MATCHING_REQUIREMENT&requirementId={{requirementId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "requirement"
+										},
+										{
+											"key": "subType",
+											"value": "NEW_MATCHING_REQUIREMENT"
+										},
+										{
+											"key": "requirementId",
+											"value": "{{requirementId}}"
+										}
+									]
+								},
+								"description": "Sends a test NEW_MATCHING_REQUIREMENT push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - REQUIREMENT_EXPIRED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=requirement&subType=REQUIREMENT_EXPIRED&requirementId={{requirementId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "requirement"
+										},
+										{
+											"key": "subType",
+											"value": "REQUIREMENT_EXPIRED"
+										},
+										{
+											"key": "requirementId",
+											"value": "{{requirementId}}"
+										}
+									]
+								},
+								"description": "Sends a test REQUIREMENT_EXPIRED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - REQUIREMENT_UPDATED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=requirement&subType=REQUIREMENT_UPDATED&requirementId={{requirementId}}&bidId={{bidId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "requirement"
+										},
+										{
+											"key": "subType",
+											"value": "REQUIREMENT_UPDATED"
+										},
+										{
+											"key": "requirementId",
+											"value": "{{requirementId}}"
+										},
+										{
+											"key": "bidId",
+											"value": "{{bidId}}"
+										}
+									]
+								},
+								"description": "Sends a test REQUIREMENT_UPDATED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - NEW_BID",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=bid&subType=NEW_BID&requirementId={{requirementId}}&bidId={{bidId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "bid"
+										},
+										{
+											"key": "subType",
+											"value": "NEW_BID"
+										},
+										{
+											"key": "requirementId",
+											"value": "{{requirementId}}"
+										},
+										{
+											"key": "bidId",
+											"value": "{{bidId}}"
+										}
+									]
+								},
+								"description": "Sends a test NEW_BID push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - BID_ACCEPTED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=bid&subType=BID_ACCEPTED&requirementId={{requirementId}}&bidId={{bidId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "bid"
+										},
+										{
+											"key": "subType",
+											"value": "BID_ACCEPTED"
+										},
+										{
+											"key": "requirementId",
+											"value": "{{requirementId}}"
+										},
+										{
+											"key": "bidId",
+											"value": "{{bidId}}"
+										}
+									]
+								},
+								"description": "Sends a test BID_ACCEPTED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - BID_REJECTED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=bid&subType=BID_REJECTED&requirementId={{requirementId}}&bidId={{bidId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "bid"
+										},
+										{
+											"key": "subType",
+											"value": "BID_REJECTED"
+										},
+										{
+											"key": "requirementId",
+											"value": "{{requirementId}}"
+										},
+										{
+											"key": "bidId",
+											"value": "{{bidId}}"
+										}
+									]
+								},
+								"description": "Sends a test BID_REJECTED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - BID_WITHDRAWN",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=bid&subType=BID_WITHDRAWN&requirementId={{requirementId}}&bidId={{bidId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "bid"
+										},
+										{
+											"key": "subType",
+											"value": "BID_WITHDRAWN"
+										},
+										{
+											"key": "requirementId",
+											"value": "{{requirementId}}"
+										},
+										{
+											"key": "bidId",
+											"value": "{{bidId}}"
+										}
+									]
+								},
+								"description": "Sends a test BID_WITHDRAWN push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - DEAL_CREATED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=deal&subType=DEAL_CREATED&dealId={{dealId}}&dealNumber=DEAL-1A2B3C4D",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "deal"
+										},
+										{
+											"key": "subType",
+											"value": "DEAL_CREATED"
+										},
+										{
+											"key": "dealId",
+											"value": "{{dealId}}"
+										},
+										{
+											"key": "dealNumber",
+											"value": "DEAL-1A2B3C4D"
+										}
+									]
+								},
+								"description": "Sends a test DEAL_CREATED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - PAYMENT_PENDING",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=deal&subType=PAYMENT_PENDING&dealId={{dealId}}&escrowId=69540e1255810124626c6380",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "deal"
+										},
+										{
+											"key": "subType",
+											"value": "PAYMENT_PENDING"
+										},
+										{
+											"key": "dealId",
+											"value": "{{dealId}}"
+										},
+										{
+											"key": "escrowId",
+											"value": "69540e1255810124626c6380"
+										}
+									]
+								},
+								"description": "Sends a test PAYMENT_PENDING push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - PAYMENT_RECEIVED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=deal&subType=PAYMENT_RECEIVED&dealId={{dealId}}&escrowId=69540e1255810124626c6380",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "deal"
+										},
+										{
+											"key": "subType",
+											"value": "PAYMENT_RECEIVED"
+										},
+										{
+											"key": "dealId",
+											"value": "{{dealId}}"
+										},
+										{
+											"key": "escrowId",
+											"value": "69540e1255810124626c6380"
+										}
+									]
+								},
+								"description": "Sends a test PAYMENT_RECEIVED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - DEAL_COMPLETED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=deal&subType=DEAL_COMPLETED&dealId={{dealId}}&escrowId=69540e1255810124626c6380",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "deal"
+										},
+										{
+											"key": "subType",
+											"value": "DEAL_COMPLETED"
+										},
+										{
+											"key": "dealId",
+											"value": "{{dealId}}"
+										},
+										{
+											"key": "escrowId",
+											"value": "69540e1255810124626c6380"
+										}
+									]
+								},
+								"description": "Sends a test DEAL_COMPLETED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - DEAL_CANCELED",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=deal&subType=DEAL_CANCELED&dealId={{dealId}}&escrowId=69540e1255810124626c6380",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "deal"
+										},
+										{
+											"key": "subType",
+											"value": "DEAL_CANCELED"
+										},
+										{
+											"key": "dealId",
+											"value": "{{dealId}}"
+										},
+										{
+											"key": "escrowId",
+											"value": "69540e1255810124626c6380"
+										}
+									]
+								},
+								"description": "Sends a test DEAL_CANCELED push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - NEW_MESSAGE",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=chat&subType=NEW_MESSAGE&conversationId={{conversationId}}&messageId=69540e1255810124626c6381",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "chat"
+										},
+										{
+											"key": "subType",
+											"value": "NEW_MESSAGE"
+										},
+										{
+											"key": "conversationId",
+											"value": "{{conversationId}}"
+										},
+										{
+											"key": "messageId",
+											"value": "69540e1255810124626c6381"
+										}
+									]
+								},
+								"description": "Sends a test NEW_MESSAGE push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						},
+						{
+							"name": "Push - UNREAD_MESSAGES_REMINDER",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/notifications/sendpushdemo/{{fcmToken}}?type=chat&subType=UNREAD_MESSAGES_REMINDER&unreadCount=3",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"notifications",
+										"sendpushdemo",
+										"{{fcmToken}}"
+									],
+									"query": [
+										{
+											"key": "type",
+											"value": "chat"
+										},
+										{
+											"key": "subType",
+											"value": "UNREAD_MESSAGES_REMINDER"
+										},
+										{
+											"key": "unreadCount",
+											"value": "3"
+										}
+									]
+								},
+								"description": "Sends a test UNREAD_MESSAGES_REMINDER push to {{fcmToken}}. Admin token required."
+							},
+							"response": []
+						}
+					]
 				}
 			],
 			"description": "User notification management"
@@ -2163,6 +2733,16 @@
 		},
 		{
 			"key": "inventoryId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "fcmToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "notificationId",
 			"value": "",
 			"type": "string"
 		}
