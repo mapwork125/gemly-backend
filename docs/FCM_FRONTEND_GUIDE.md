@@ -13,7 +13,7 @@ Postman: import the updated `postman_collection.json`.
 | 3 | `POST /auth/login` | Behaviour fixed | Send `fcmToken` in the body on **every** login |
 | 4 | `POST /auth/logout` | Behaviour changed | Always call it on logout. No body needed; the backend removes the `fcmToken` |
 | 5 | `GET /notifications` | Response extended | Read `data.type`, `data.subType` and the IDs for tap navigation |
-| 6 | `GET /notifications/sendpushdemo/:token` | Now admin only | For testing only, do not call it from the app |
+| 6 | `GET /notifications/sendpushdemo/:token` | Test only | Any logged-in user in development, admin only in production. Do not call it from the app |
 
 Total: **1 new API**, 5 existing APIs to check.
 

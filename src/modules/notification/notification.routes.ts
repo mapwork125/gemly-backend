@@ -14,11 +14,18 @@ import {
 } from "./notification.validation";
 const r = Router();
 
-// Admin only: sends a test push to any device token
+// Sends a test push to any device token.
+// Development: any logged-in user can call it (for app testing).
+// Production: admin only, so normal users cannot push to other devices.
+const pushDemoAccess = (req, res, next) =>
+  process.env.NODE_ENV === "production"
+    ? requireAdmin(req, res, next)
+    : next();
+
 r.get(
   "/sendpushdemo/:token",
   authMiddleware,
-  requireAdmin,
+  pushDemoAccess,
   validateQuery(pushDemoSchema),
   C.sendpushdemo
 );

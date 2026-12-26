@@ -2080,8 +2080,8 @@
 					"response": []
 				},
 				{
-					"name": "Push Test (Admin only)",
-					"description": "Run Admin Login first and set the `fcmToken` variable to a real device token. Each request sends one test push in the real payload format, so the app team can check tap navigation per event.",
+					"name": "Push Test",
+					"description": "Set the `fcmToken` variable to a real device token and log in first. Development (NODE_ENV not production): any logged-in user can call it. Production: admin token required. Each request sends one test push in the real payload format, so the app team can check tap navigation per event.",
 					"item": [
 						{
 							"name": "Push - NEW_MATCHING_REQUIREMENT",
@@ -2113,7 +2113,7 @@
 										}
 									]
 								},
-								"description": "Sends a test NEW_MATCHING_REQUIREMENT push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test NEW_MATCHING_REQUIREMENT push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2147,7 +2147,7 @@
 										}
 									]
 								},
-								"description": "Sends a test REQUIREMENT_EXPIRED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test REQUIREMENT_EXPIRED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2185,7 +2185,7 @@
 										}
 									]
 								},
-								"description": "Sends a test REQUIREMENT_UPDATED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test REQUIREMENT_UPDATED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2223,7 +2223,7 @@
 										}
 									]
 								},
-								"description": "Sends a test NEW_BID push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test NEW_BID push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2261,7 +2261,7 @@
 										}
 									]
 								},
-								"description": "Sends a test BID_ACCEPTED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test BID_ACCEPTED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2299,7 +2299,7 @@
 										}
 									]
 								},
-								"description": "Sends a test BID_REJECTED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test BID_REJECTED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2337,7 +2337,7 @@
 										}
 									]
 								},
-								"description": "Sends a test BID_WITHDRAWN push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test BID_WITHDRAWN push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2375,7 +2375,7 @@
 										}
 									]
 								},
-								"description": "Sends a test DEAL_CREATED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test DEAL_CREATED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2413,7 +2413,7 @@
 										}
 									]
 								},
-								"description": "Sends a test PAYMENT_PENDING push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test PAYMENT_PENDING push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2451,7 +2451,7 @@
 										}
 									]
 								},
-								"description": "Sends a test PAYMENT_RECEIVED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test PAYMENT_RECEIVED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2489,7 +2489,7 @@
 										}
 									]
 								},
-								"description": "Sends a test DEAL_COMPLETED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test DEAL_COMPLETED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2527,7 +2527,7 @@
 										}
 									]
 								},
-								"description": "Sends a test DEAL_CANCELED push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test DEAL_CANCELED push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2565,7 +2565,7 @@
 										}
 									]
 								},
-								"description": "Sends a test NEW_MESSAGE push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test NEW_MESSAGE push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						},
@@ -2599,7 +2599,7 @@
 										}
 									]
 								},
-								"description": "Sends a test UNREAD_MESSAGES_REMINDER push to {{fcmToken}}. Admin token required."
+								"description": "Sends a test UNREAD_MESSAGES_REMINDER push to {{fcmToken}}. Admin token required only in production."
 							},
 							"response": []
 						}
